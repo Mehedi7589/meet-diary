@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Our Meet Diary</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#d6456f">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Meet Diary">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<style>
+:root{--bg:#fbf6f6;--card:#fff;--ink:#2a1f24;--mut:#8a7780;--acc:#d6456f;--acc2:#fde6ee;--line:#efdfe4;--tr:#3b82a0;--gold:#e6a817;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#1a1316;--card:#261b20;--ink:#f6e9ee;--mut:#b09aa4;--acc:#f06b94;--acc2:#3a2029;--line:#3a2a31;--tr:#74b9d6;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#1a1316;--card:#261b20;--ink:#f6e9ee;--mut:#b09aa4;--acc:#f06b94;--acc2:#3a2029;--line:#3a2a31;--tr:#74b9d6;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--bg);z-index:10}
+.wrap{max-width:600px;margin:0 auto;padding:14px 14px 90px}
+h1{font-size:22px;margin:4px 0 2px}h2{font-size:17px;margin:20px 0 8px}
+.sub,.mut{color:var(--mut);font-size:13px}.sub{margin-bottom:12px;font-size:14px}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:12px}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px 4px;text-align:center}
+.stat b{display:block;font-size:18px;color:var(--acc)}.stat span{font-size:11px;color:var(--mut)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin-bottom:10px}
+.meet{cursor:pointer}
+.row{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.no{background:var(--acc);color:#fff;border-radius:999px;padding:2px 10px;font-weight:700;font-size:14px}
+.tag{display:inline-block;background:var(--acc2);color:var(--acc);border-radius:8px;padding:2px 8px;font-size:12px;margin-top:6px}
+button{font:inherit;border:0;border-radius:10px;padding:10px 14px;background:var(--acc);color:#fff;font-weight:600;cursor:pointer}
+button.ghost{background:var(--acc2);color:var(--acc)}button.small{padding:6px 10px;font-size:13px}
+button.danger{background:transparent;color:#d33;padding:6px 8px}
+.fab{position:fixed;right:16px;bottom:calc(16px + env(safe-area-inset-bottom,0px));box-shadow:0 4px 14px rgba(0,0,0,.25);padding:14px 20px;border-radius:999px}
+label{display:block;font-size:12px;color:var(--mut);margin:8px 0 3px}
+input,select,textarea{width:100%;font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:9px 10px}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.act{border-left:4px solid var(--acc)}.act.travel{border-left-color:var(--tr)}
+.seg{display:flex;gap:6px}.seg button{flex:1;background:var(--acc2);color:var(--acc)}
+.seg button.on{background:var(--acc);color:#fff}.act.travel .seg button.on{background:var(--tr)}
+.tl{margin:8px 0 0;padding:0;list-style:none}
+.tl li{padding:6px 0 6px 12px;border-left:3px solid var(--acc);margin-left:4px;font-size:14px}
+.tl li.t{border-left-color:var(--tr)}.tl .tm{color:var(--mut);font-size:12px}
+textarea.box{min-height:130px;font-size:13px}
+.bar{position:sticky;top:env(safe-area-inset-top,0px);background:var(--bg);padding:8px 0;z-index:5;display:flex;gap:8px}
+.tabs{display:flex;gap:6px;margin-bottom:12px}.tabs button{flex:1;background:var(--card);color:var(--ink);border:1px solid var(--line)}
+.tabs button.on{background:var(--acc);color:#fff;border-color:var(--acc)}
+.pill{font-size:12px;padding:3px 8px;border-radius:999px;background:var(--acc2);color:var(--acc)}
+.rk{display:flex;gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}
+.rk .n{width:28px;height:28px;border-radius:50%;background:var(--acc2);color:var(--acc);display:grid;place-items:center;font-weight:700;font-size:13px;flex:none}
+.rk.top5 .n{background:var(--gold);color:#fff}.rk.top10 .n{background:var(--acc);color:#fff}
+.rk .grow{flex:1;min-width:0}.rk .v{font-weight:700;color:var(--acc);white-space:nowrap}
+.bg{height:8px;border-radius:6px;background:var(--acc2);overflow:hidden;margin-top:4px}.bg i{display:block;height:100%;background:var(--acc)}
+.sect{font-weight:700;margin:14px 0 2px;color:var(--mut);font-size:13px;text-transform:uppercase;letter-spacing:.04em}
+</style>
+</head>
+<body>
+<div class="wrap" id="app"></div>
+<script>
+var MODES=["Rickshaw","Walking","Bus","Autorickshaw (CNG)","Car","Bike","Train","Boat","Other"];
+var meets=[],cur=null,editing=false,view="list",tab="meets",openId=null,msg="",q="",pq="",cloud=null,cstat="checking",confirmDel=false,parsed=null;
+function load(){try{meets=JSON.parse(localStorage.getItem("meets_v1")||"[]")}catch(e){meets=[]}}
+function save(){try{localStorage.setItem("meets_v1",JSON.stringify(meets))}catch(e){}}
+function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+function clone(o){return JSON.parse(JSON.stringify(o))}
+function t12(v){if(!v)return"";var p=v.split(":").map(Number),h=p[0],m=p[1],a=h>=12?"pm":"am";h=h%12||12;return(h<10?"0":"")+h+":"+(m<10?"0":"")+m+" "+a}
+function dmy(d){if(!d)return"";var p=d.split("-");return p[2]+"/"+p[1]+"/"+p[0]}
+function mins(a,b){if(!a||!b)return null;var x=a.split(":"),y=b.split(":");var d=(+y[0]*60+ +y[1])-(+x[0]*60+ +x[1]);return d<0?d+1440:d}
+function fm(m){if(m==null)return"";return(m>=60?Math.floor(m/60)+"h ":"")+(m%60||m<60?m%60+"m":"")}
+function dur(a,b){return fm(mins(a,b))}
+function span(m){var s="",e="";m.acts.forEach(function(a){if(a.s&&!s)s=a.s;if(a.e)e=a.e});return[s,e]}
+function cost(m){return m.acts.reduce(function(t,a){return t+(+a.cost||0)},0)}
+function mdur(m){var s=span(m);return mins(s[0],s[1])||0}
+function today(){var d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
+function nextNo(){return meets.reduce(function(n,m){return Math.max(n,+m.no)},0)+1}
+function wd(d){try{return new Date(d+"T00:00:00").toLocaleDateString("en-GB",{weekday:"long",day:"numeric",month:"short",year:"numeric"})}catch(e){return dmy(d)}}
+function mon(k){var p=k.split("-");return new Date(+p[0],+p[1]-1,1).toLocaleDateString("en-GB",{month:"long",year:"numeric"})}
+function title(a){if(a.type=="travel")return(a.from||"?")+" → "+(a.to||"?")+(a.mode?" ("+a.mode+")":"");return(a.name||"Somewhere")+(a.note?" — "+a.note:"")}
+function fmtText(m){var s=span(m),L=[];
+ L.push("💞 Meet #"+m.no+" · "+wd(m.date));
+ L.push("⏰ "+t12(s[0])+" – "+t12(s[1])+" ("+fm(mdur(m))+")"+(cost(m)?" · 💸 "+cost(m)+" tk":""));
+ if(m.remarks)L.push("⭐ "+m.remarks);if(m.rating||m.mood)L.push("😊 "+rateStr(m));if(m.photos&&m.photos.length)L.push("📷 "+m.photos.length+" photo(s)");
+ L.push("────────────────");
+ m.acts.forEach(function(a){L.push((a.type=="travel"?"🚕 ":"📍 ")+t12(a.s)+" – "+t12(a.e)+(dur(a.s,a.e)?" · "+dur(a.s,a.e):""));
+  L.push("    "+title(a));
+  if(a.type!="travel"&&(a.food||a.cost))L.push("    🍽 "+(a.food||"")+(a.cost?(a.food?" · ":"")+a.cost+" tk":""))});
+ return L.join("\n")}
+
+/* ---------- GitHub online storage ---------- */
+var tomb={},syncing=false,dirty=false,sst="idle",sAt="",sErr="",tmr=null;
+try{tomb=JSON.parse(localStorage.getItem("tomb_v1")||"{}")}catch(e){}
+function saveTomb(){try{localStorage.setItem("tomb_v1",JSON.stringify(tomb))}catch(e){}}
+function cfg(){try{return JSON.parse(localStorage.getItem("gh_cfg")||"null")}catch(e){return null}}
+function push(m){if(m)m.upd=Date.now();save();queueSync()}
+function pull(n){tomb[n]=Date.now();saveTomb();queueSync()}
+function queueSync(){if(!cfg())return;dirty=true;clearTimeout(tmr);tmr=setTimeout(sync,1500)}
+function hdr(){var e=document.getElementById("cs"),f=document.getElementById("cst");if(e)e.innerHTML=csText();if(f)f.innerHTML=csText()}
+function csText(){if(!cfg())return"⚠️ NOT saved online yet · set it up in the Data tab";
+ if(sst=="syncing")return"☁️ syncing…";if(sst=="error")return"⚠️ not synced ("+esc(sErr)+") · saved on phone, will retry";
+ if(sst=="ok"&&!dirty)return"☁️ saved online · "+sAt;return"☁️ waiting to sync…"}
+function enc(t){return btoa(unescape(encodeURIComponent(t)))}
+function dec(b){return decodeURIComponent(escape(atob(b.replace(/\s/g,""))))}
+async function gh(method,path,body){var c=cfg();var r=await fetch("https://api.github.com/repos/"+c.repo+(path?"/"+path:""),{method:method,cache:"no-store",headers:{Authorization:"Bearer "+c.token,Accept:"application/vnd.github+json","X-GitHub-Api-Version":"2022-11-28"},body:body?JSON.stringify(body):undefined});
+ if(r.status==404&&method=="GET")return null;
+ if(!r.ok){var e=new Error(r.status==401?"token not accepted":r.status==403?"no permission or limit reached":r.status==404?"repository not found":"error "+r.status);e.status=r.status;throw e}
+ return r.json()}
+function mergeIn(rm){var rt=rm.tomb||{};for(var k in rt)if((tomb[k]||0)<rt[k])tomb[k]=rt[k];saveTomb();
+ var map={};meets.forEach(function(m){map[m.no]=m});(rm.meets||[]).forEach(function(m){var l=map[m.no];if(!l||(m.upd||0)>(l.upd||0))map[m.no]=m});
+ meets=Object.keys(map).map(function(k){return map[k]}).filter(function(m){return!(tomb[m.no]&&tomb[m.no]>(m.upd||0))});save()}
+function sig(x){return JSON.stringify([(x.meets||[]).slice().sort(function(a,b){return a.no-b.no}),x.tomb||{}])}
+async function sync(){if(!cfg())return;if(syncing){dirty=true;return}syncing=true;sst="syncing";hdr();var before=JSON.stringify(meets);
+ try{for(var t=0;t<3;t++){dirty=false;var r=await gh("GET","contents/data.json"),rm={meets:[],tomb:{}};
+   if(r){if(r.encoding!="base64"||!r.content)throw new Error("data file too large");rm=JSON.parse(dec(r.content))}
+   mergeIn(rm);
+   if(!r||sig(rm)!=sig({meets:meets,tomb:tomb})){try{await gh("PUT","contents/data.json",{message:"Update meet diary",content:enc(JSON.stringify({v:2,updated:new Date().toISOString(),meets:meets,tomb:tomb})),sha:r?r.sha:undefined});break}catch(e){if(e.status==409||e.status==422)continue;throw e}}else break}
+  await syncPhotos();sst="ok";sAt=new Date().toLocaleString("en-GB",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"})}
+ catch(e){sst="error";sErr=(e&&e.message&&e.message!="Failed to fetch")?e.message:"offline";dirty=true}
+ syncing=false;if(JSON.stringify(meets)!=before&&view!="edit")render();else hdr();if(dirty&&sst=="ok")queueSync()}
+function idbGet(k){return idb().then(function(d){return new Promise(function(res,rej){var q=d.transaction("ph").objectStore("ph").get(k);q.onsuccess=function(){res(q.result)};q.onerror=rej})})}
+async function syncPhotos(){var ids={},up={};try{up=JSON.parse(localStorage.getItem("photosUp")||"{}")}catch(e){}
+ meets.forEach(function(m){(m.photos||[]).forEach(function(i){ids[i]=1})});var got=false;
+ for(var id in ids){if(up[id])continue;
+  if(PH[id]){var bl=await idbGet(id);if(!bl)continue;var c=(await blobToUrl(bl)).split(",")[1];try{await gh("PUT","contents/photos/"+id+".jpg",{message:"Add photo",content:c})}catch(e){if(e.status!=422)throw e}up[id]=1}
+  else{var r=await gh("GET","contents/photos/"+id+".jpg");if(r&&r.content){var bin=atob(r.content.replace(/\s/g,"")),u8=new Uint8Array(bin.length);for(var i=0;i<bin.length;i++)u8[i]=bin.charCodeAt(i);var b2=new Blob([u8],{type:"image/jpeg"});await idbPut(id,b2);PH[id]=URL.createObjectURL(b2);up[id]=1;got=true}}
+  try{localStorage.setItem("photosUp",JSON.stringify(up))}catch(e){}}
+ if(got&&view!="edit")render()}
+function initCloud(){try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist()}catch(e){}
+ if(cfg())sync();window.addEventListener("online",function(){if(cfg())sync()});
+ document.addEventListener("visibilitychange",function(){if(!document.hidden&&cfg())sync()});
+ setInterval(function(){if(cfg()&&dirty&&!syncing)sync()},60000)}
+function cloudCard(){var c=cfg();
+ if(c)return"<h2>☁️ Online storage</h2><div class='card'><b id='cst'>"+csText()+"</b><div class='mut'>Saved automatically to your private GitHub repository <b>"+esc(c.repo)+"</b> every time you save a meet, photos included. On a new phone, open the app, enter the same repository and token, and everything comes back.</div><div class='g2' style='margin-top:8px'><button onclick='sync()'>Sync now</button><button class='ghost' onclick='discon()'>Disconnect</button></div></div>";
+ return"<h2>☁️ Online storage (important)</h2><div class='card'><div id='cst' style='color:#d33;font-weight:700'>"+csText()+"</div><div class='mut' style='line-height:1.6;margin-top:6px'><b>One-time setup (about 5 minutes):</b><br>1. On github.com create a new <b>Private</b> repository called <b>meet-diary-data</b>.<br>2. Tap your profile picture → Settings → Developer settings → Personal access tokens → <b>Fine-grained tokens</b> → Generate new token. Set Repository access to <i>Only select repositories</i> and pick meet-diary-data. Under Permissions → Repository permissions set <b>Contents: Read and write</b>. Choose the longest expiry, then generate and copy the token.<br>3. Paste both below.</div><label>Repository (yourname/meet-diary-data)</label><input id='ghr' placeholder='yourname/meet-diary-data' autocapitalize='none' autocomplete='off'><label>Token</label><input id='ght' type='password' placeholder='github_pat_…' autocomplete='off'><button style='width:100%;margin-top:8px' onclick='connect()'>Connect &amp; sync</button><div class='mut' id='ghm' style='margin-top:6px'></div></div>"}
+async function connect(){var r=document.getElementById("ghr").value.trim().replace(/^https?:\/\/github\.com\//,"").replace(/\/$/,""),t=document.getElementById("ght").value.trim(),m=document.getElementById("ghm");
+ if(!/^[\w.-]+\/[\w.-]+$/.test(r)||!t){m.textContent="Enter the repository as name/repo and paste the token.";return}
+ m.textContent="Connecting…";localStorage.setItem("gh_cfg",JSON.stringify({repo:r,token:t}));
+ try{var info=await gh("GET","");if(!info)throw new Error("repository not found (check the name and token access)");
+  if(info.private===false)throw new Error("this repository is PUBLIC. Make it Private first, then try again");
+  sst="idle";sync();render()}catch(e){localStorage.removeItem("gh_cfg");m.textContent="Couldn’t connect: "+(e.message=="Failed to fetch"?"no internet":e.message)}}
+function discon(){localStorage.removeItem("gh_cfg");sst="idle";render()}
+/* ---------- render ---------- */
+function render(){var h=view=="edit"?editor():main();document.getElementById("app").innerHTML=h;
+ if(view!="edit"&&tab=="meets"){var i=document.getElementById("q");if(i&&q){i.focus();i.setSelectionRange(q.length,q.length)}}}
+function main(){var t=meets.length,hrs=meets.reduce(function(a,m){return a+mdur(m)},0),tot=meets.reduce(function(a,m){return a+cost(m)},0);
+ var last=meets.slice().sort(function(a,b){return a.date<b.date?1:-1})[0];
+ var ago=last?Math.round((new Date(today())-new Date(last.date))/864e5):"–";
+ return"<div class='row' style='justify-content:flex-start;gap:12px'><img src=\""+LOGO+"\" width='52' height='52' style='border-radius:13px;box-shadow:0 3px 10px rgba(179,18,79,.35)'><div><h1 style='margin:0'>Our Meet Diary</h1><div class='sub' id='cs' style='margin:0'>"+csText()+"</div></div></div><div style='height:12px'></div>"+
+ "<div class='stats'><div class='stat'><b>"+t+"</b><span>meets</span></div><div class='stat'><b>"+Math.round(hrs/60)+"h</b><span>together</span></div><div class='stat'><b>"+tot+"</b><span>tk spent</span></div><div class='stat'><b>"+ago+"</b><span>days since last</span></div></div>"+
+ "<div class='tabs'>"+[["meets","📖 Meets"],["insights","📊 Insights"],["data","💾 Data"]].map(function(x){return"<button class='"+(tab==x[0]?"on":"")+"' onclick=\"tab='"+x[0]+"';render()\">"+x[1]+"</button>"}).join("")+"</div>"+
+ (tab=="meets"?list()+"<button class='fab' onclick='newMeet()'>＋ New meet</button>":tab=="insights"?insights():dataTab())}
+
+function hay(m){var d=m.date.split("-"),mn=new Date(+d[0],+d[1]-1,1);
+ return(["#"+m.no,m.no,dmy(m.date),m.date,wd(m.date),mn.toLocaleDateString("en-GB",{month:"long"}),m.remarks].concat(m.acts.map(function(a){return[a.name,a.note,a.from,a.to,a.mode,a.food,a.cost?a.cost+" tk":""].join(" ")}))).join(" ").toLowerCase()}
+function list(){
+ var words=q.toLowerCase().split(/\s+/).filter(Boolean);
+ var s=meets.slice().sort(function(a,b){return b.no-a.no}).filter(function(m){var h=hay(m);return words.every(function(w){return h.indexOf(w)>-1})});
+ var h="<input id='q' placeholder='🔎 Search anything: place, date, food, month, remark…' value='"+esc(q)+"' oninput='q=this.value;render()'>"+
+ "<div class='mut' style='margin:6px 2px 10px'>"+(q?s.length+" of "+meets.length+" meets match":"")+"</div>";
+ if(!s.length)h+="<div class='card mut'>"+(meets.length?"Nothing found.":"No meets yet. Tap “New meet”, or import your old notes from the Data tab.")+"</div>";
+ s.forEach(function(m){var sp=span(m),o=openId==m.no;
+  h+="<div class='card meet' onclick='tog("+m.no+")'><div class='row'><span><span class='no'>#"+m.no+"</span> &nbsp;<b>"+dmy(m.date)+"</b></span><span class='mut'>"+t12(sp[0])+" – "+t12(sp[1])+"</span></div>"+
+  "<div class='mut'>"+fm(mdur(m))+(cost(m)?" · "+cost(m)+" tk":"")+" · "+m.acts.length+" stops"+(m.photos&&m.photos.length?" · 📷 "+m.photos.length:"")+"</div>"+((m.rating||m.mood)?"<div style='margin-top:4px'>"+rateStr(m)+"</div>":"")+(m.remarks?"<div class='tag'>⭐ "+esc(m.remarks)+"</div>":"");
+  if(o){h+=gal(m)+"<ul class='tl'>"+m.acts.map(function(a){return"<li class='"+(a.type=="travel"?"t":"")+"'>"+(a.type=="travel"?"🚕 ":"📍 ")+esc(title(a))+((a.food||a.cost)?"<div class='tm'>🍽 "+esc(a.food||"")+(a.cost?" · "+a.cost+" tk":"")+"</div>":"")+"<div class='tm'>"+t12(a.s)+" – "+t12(a.e)+" · "+dur(a.s,a.e)+"</div></li>"}).join("")+"</ul>"+
+  "<div class='row' style='margin-top:10px;justify-content:flex-start' onclick='event.stopPropagation()'><button class='small' onclick='edit("+m.no+")'>Edit</button><button class='small ghost' onclick='showTxt("+m.no+")'>Copy as text</button></div><div id='txt"+m.no+"' onclick='event.stopPropagation()'></div>"}
+  h+="</div>"});
+ return h}
+function tog(n){openId=openId==n?null:n;render()}
+function showTxt(n){var m=meets.find(function(x){return x.no==n});document.getElementById("txt"+n).innerHTML="<textarea class='box' id='ta"+n+"' readonly style='margin-top:8px'>"+esc(fmtText(m))+"</textarea>";
+ var ta=document.getElementById("ta"+n);ta.select();try{navigator.clipboard.writeText(ta.value)}catch(e){}}
+
+/* ---------- insights ---------- */
+function key(n){return String(n||"").toLowerCase().replace(/\s+/g," ").trim()}
+function placeStats(){var P={};meets.forEach(function(m){m.acts.forEach(function(a){if(a.type=="travel"||!key(a.name))return;var k=key(a.name),p=P[k]||(P[k]={name:a.name.trim(),n:0,min:0,tk:0,last:"",meets:{}});
+ p.n++;p.min+=mins(a.s,a.e)||0;p.tk+=+a.cost||0;p.meets[m.no]=1;if(m.date>p.last)p.last=m.date});});
+ return Object.keys(P).map(function(k){return P[k]}).sort(function(a,b){return b.n-a.n||b.min-a.min||(a.name<b.name?-1:1)})}
+function insights(){
+ if(!meets.length)return"<div class='card mut'>Add some meets to see insights.</div>";
+ var h=busy(),M={};meets.forEach(function(m){var k=m.date.slice(0,7),x=M[k]||(M[k]={n:0,tk:0,min:0});x.n++;x.tk+=cost(m);x.min+=mdur(m)});
+ var ks=Object.keys(M).sort().reverse(),mx=Math.max.apply(null,ks.map(function(k){return M[k].tk}))||1;
+ h+="<h2>💸 Monthly spending</h2><div class='card'>"+ks.map(function(k){var x=M[k];return"<div style='padding:6px 0'><div class='row'><b>"+mon(k)+"</b><span class='v' style='color:var(--acc);font-weight:700'>"+x.tk+" tk</span></div><div class='mut'>"+x.n+" meets · "+fm(x.min)+" · avg "+Math.round(x.tk/x.n)+" tk/meet</div><div class='bg'><i style='width:"+Math.round(x.tk/mx*100)+"%'></i></div></div>"}).join("")+"</div>";
+ var P=placeStats(),pw=pq.toLowerCase(),pm=P[0]?P[0].n:1;
+ h+="<h2>📍 Places we visit most</h2><div class='mut' style='margin-bottom:6px'>"+P.length+" different places · 🥇 top 5 · top 10 · others</div><input placeholder='Filter places…' value='"+esc(pq)+"' oninput='pq=this.value;document.getElementById(\"pl\").innerHTML=plist()'><div class='card' style='margin-top:8px' id='pl'>"+plist()+"</div>";
+ var modes={};meets.forEach(function(m){m.acts.forEach(function(a){if(a.type=="travel"){var k=a.mode||"Other",x=modes[k]||(modes[k]={n:0,min:0});x.n++;x.min+=mins(a.s,a.e)||0}})});
+ h+="<h2>🚕 Getting around</h2><div class='card'>"+Object.keys(modes).sort(function(a,b){return modes[b].n-modes[a].n}).map(function(k){return"<div class='row' style='padding:3px 0'><span>"+esc(k)+"</span><span class='mut'>"+modes[k].n+" trips · "+fm(modes[k].min)+"</span></div>"}).join("")||"<span class='mut'>No travel yet</span>";h+="</div>";
+ var byL=meets.slice().sort(function(a,b){return mdur(b)-mdur(a)})[0],byC=meets.slice().sort(function(a,b){return cost(b)-cost(a)})[0];
+ h+="<h2>🏆 Records</h2><div class='card'><div class='row'><span>Longest meet</span><b>#"+byL.no+" · "+fm(mdur(byL))+"</b></div><div class='row'><span>Most expensive</span><b>#"+byC.no+" · "+cost(byC)+" tk</b></div><div class='row'><span>Average meet</span><b>"+fm(Math.round(meets.reduce(function(a,m){return a+mdur(m)},0)/meets.length))+"</b></div></div>";
+ var sp=meets.filter(function(m){return m.remarks}).sort(function(a,b){return a.date<b.date?1:-1});
+ h+="<h2>⭐ Special days</h2>"+(sp.length?sp.map(function(m){return"<div class='card'><b>#"+m.no+" · "+dmy(m.date)+"</b><div>"+esc(m.remarks)+"</div></div>"}).join(""):"<div class='card mut'>Use the remarks box to mark special days.</div>");
+ return h}
+function plist(){var P=placeStats(),w=pq.toLowerCase(),mx=P[0]?P[0].n:1,out="",last="";
+ P.forEach(function(p,i){if(w&&p.name.toLowerCase().indexOf(w)<0)return;var g=i<5?"top5":i<10?"top10":"other",lab={top5:"🥇 Top 5",top10:"🏅 Top 6–10",other:"Others"}[g];
+  if(g!=last){out+="<div class='sect'>"+lab+"</div>";last=g}
+  out+="<div class='rk "+g+"'><div class='n'>"+(i+1)+"</div><div class='grow'><div><b>"+esc(p.name)+"</b></div><div class='mut'>"+fm(p.min)+" total"+(p.tk?" · "+p.tk+" tk":"")+" · last "+dmy(p.last)+"</div><div class='bg'><i style='width:"+Math.round(p.n/mx*100)+"%'></i></div></div><div class='v'>"+p.n+"×</div></div>"});
+ return out||"<span class='mut'>No places found</span>"}
+
+/* ---------- logo, mood, photos, ranked stats ---------- */
+var LOGO="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23ff7aa2'/%3E%3Cstop offset='1' stop-color='%23b3124f'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='15' fill='url(%23g)'/%3E%3Cpath d='M32 52C10 36 10 18 22 16c6-1 9 3 10 6 1-3 4-7 10-6 12 2 12 20-10 36z' fill='white'/%3E%3Ccircle cx='32' cy='30' r='9' fill='%23b3124f'/%3E%3Cpath d='M32 24v6l4 2.5' stroke='white' stroke-width='2.4' fill='none' stroke-linecap='round'/%3E%3C/svg%3E",assetsCap=null,MOODS=["😍","🥰","😊","😌","😐","😔","😢","😠"];
+var MN=["January","February","March","April","May","June","July","August","September","October","November","December"],DN=["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"];
+function rateStr(m){var r=+m.rating||0;return(m.mood||"")+(r?" "+"❤️".repeat(r)+"🤍".repeat(5-r):"")}
+function moodHtml(){var r=+cur.rating||0,h="<div style='display:flex;gap:2px'>";for(var i=1;i<=5;i++)h+="<button style='padding:4px 6px;font-size:24px;background:transparent' onclick='setR("+i+")'>"+(i<=r?"❤️":"🤍")+"</button>";
+ h+="</div><div style='display:flex;flex-wrap:wrap;gap:6px;margin-top:4px'>";MOODS.forEach(function(e){h+="<button class='"+(cur.mood==e?"":"ghost")+"' style='padding:6px 10px;font-size:20px' onclick=\"setM('"+e+"')\">"+e+"</button>"});return h+"</div>"}
+function setR(n){cur.rating=cur.rating==n?0:n;document.getElementById("mr").innerHTML=moodHtml()}
+function setM(e){cur.mood=cur.mood==e?"":e;document.getElementById("mr").innerHTML=moodHtml()}
+var PH={},_db=null;
+function idb(){return _db||(_db=new Promise(function(res,rej){var r=indexedDB.open("meetdiary",1);r.onupgradeneeded=function(){r.result.createObjectStore("ph")};r.onsuccess=function(){res(r.result)};r.onerror=function(){rej(r.error)}}))}
+function idbPut(k,v){return idb().then(function(d){return new Promise(function(res,rej){var t=d.transaction("ph","readwrite");t.objectStore("ph").put(v,k);t.oncomplete=res;t.onerror=rej})})}
+function idbAll(){return idb().then(function(d){return new Promise(function(res,rej){var o={},t=d.transaction("ph"),c=t.objectStore("ph").openCursor();c.onsuccess=function(){var x=c.result;if(x){o[x.key]=x.value;x.continue()}};t.oncomplete=function(){res(o)};t.onerror=rej})})}
+function imgSrc(id){return PH[id]||""}
+async function initAssets(){try{var a=await idbAll();for(var k in a)PH[k]=URL.createObjectURL(a[k])}catch(e){}if(view!="edit")render()}
+function photoHtml(){var ps=cur.photos||[];return"<div style='display:flex;gap:8px;flex-wrap:wrap'>"+ps.map(function(id,i){return"<div style='position:relative'><img src='"+imgSrc(id)+"' style='width:84px;height:84px;object-fit:cover;border-radius:10px'><button class='danger' style='position:absolute;top:-6px;right:-6px;background:var(--card);border-radius:50%;padding:2px 7px' onclick='rmPh("+i+")'>✕</button></div>"}).join("")+
+ "<label style='margin:0;display:grid;place-items:center;width:84px;height:84px;border:2px dashed var(--line);border-radius:10px;font-size:28px;cursor:pointer'>＋<input type='file' accept='image/*' multiple hidden onchange='addPh(this)'></label></div><div class='mut' id='phs'></div>"}
+function rmPh(i){cur.photos.splice(i,1);document.getElementById("ph").innerHTML=photoHtml()}
+async function shrink(f){var bm=await createImageBitmap(f),k=Math.min(1,1280/Math.max(bm.width,bm.height)),c=document.createElement("canvas");c.width=Math.round(bm.width*k);c.height=Math.round(bm.height*k);c.getContext("2d").drawImage(bm,0,0,c.width,c.height);return await new Promise(function(r){c.toBlob(r,"image/jpeg",.82)})}
+async function addPh(inp){var fs=Array.from(inp.files);if(!fs.length)return;var st=document.getElementById("phs");
+  cur.photos=cur.photos||[];for(var i=0;i<fs.length;i++){st.textContent="Uploading "+(i+1)+" of "+fs.length+"…";try{var b=await shrink(fs[i]),id="p"+Date.now().toString(36)+Math.random().toString(36).slice(2,6);await idbPut(id,b);PH[id]=URL.createObjectURL(b);cur.photos.push(id)}catch(e){st.textContent="Couldn’t upload one photo.";}}
+ document.getElementById("ph").innerHTML=photoHtml()}
+function gal(m){return m.photos&&m.photos.length?"<div style='display:flex;gap:6px;overflow-x:auto;margin-top:8px' onclick='event.stopPropagation()'>"+m.photos.map(function(id){return"<img src='"+imgSrc(id)+"' style='height:90px;border-radius:10px' onclick=\"big('"+id+"')\">"}).join("")+"</div>":""}
+function big(id){var d=document.createElement("div");d.style.cssText="position:fixed;inset:0;background:rgba(0,0,0,.9);z-index:50;display:grid;place-items:center";d.innerHTML="<img src='"+imgSrc(id)+"' style='max-width:96%;max-height:92%;border-radius:8px'>";d.onclick=function(e){e.stopPropagation();d.remove()};document.body.appendChild(d)}
+function installCard(){return"<h2>📱 Install as an app</h2><div class='card'><div class='mut'>Open this page in Chrome (Android) or Safari (iPhone), then: <b>Android</b> ⋮ menu → <b>Install app</b> / Add to Home screen · <b>iPhone</b> Share → <b>Add to Home Screen</b>. It then opens full screen with its own icon and works offline.</div></div>"}
+function rankList(items,unit,ttl,note){if(!items.length)return"";var mx=items[0].n||1,h="<h2>"+ttl+"</h2><div class='card'>"+(note?"<div class='mut'>"+note+"</div>":"");
+ items.forEach(function(x,i){h+="<div class='rk "+(i<3?"top5":"")+"'><div class='n'>"+(i+1)+"</div><div class='grow'><b>"+esc(x.label)+"</b>"+(x.sub?"<div class='mut'>"+x.sub+"</div>":"")+"<div class='bg'><i style='width:"+Math.round(x.n/mx*100)+"%'></i></div></div><div class='v'>"+x.n+unit+"</div></div>"});return h+"</div>"}
+function busy(){if(!meets.length)return"";var M={},C={},W={},R={},MO={};
+ meets.forEach(function(m){var k=m.date.slice(0,7),mo=+m.date.slice(5,7),d=new Date(m.date+"T00:00:00").getDay(),x=M[k]||(M[k]={n:0,min:0,r:0,rn:0});
+  x.n++;x.min+=mdur(m);if(m.rating){x.r+=m.rating;x.rn++}C[mo]=(C[mo]||0)+1;W[d]=(W[d]||0)+1;if(m.mood)MO[m.mood]=(MO[m.mood]||0)+1});
+ var srt=function(a,b){return b.n-a.n||(a.label<b.label?-1:1)};
+ var ml=Object.keys(M).map(function(k){return{label:mon(k),n:M[k].n,sub:fm(M[k].min)+" together",k:k}}).sort(function(a,b){return b.n-a.n||(a.k<b.k?1:-1)});
+ var cl=Object.keys(C).map(function(k){return{label:MN[k-1],n:C[k]}}).sort(srt),wl=Object.keys(W).map(function(k){return{label:DN[k],n:W[k]}}).sort(srt);
+ var rl=Object.keys(M).filter(function(k){return M[k].rn}).map(function(k){return{label:mon(k),n:+(M[k].r/M[k].rn).toFixed(1),sub:M[k].rn+" rated meets"}}).sort(function(a,b){return b.n-a.n});
+ var mo=Object.keys(MO).map(function(k){return{label:k,n:MO[k]}}).sort(srt);
+ return rankList(ml,"×","🔥 Busiest months (ranked)","Every month, most meets first")+rankList(cl,"×","🗓 Which calendar month we meet most","All years combined")+rankList(wl,"×","📆 Favourite days of the week")+rankList(rl," ❤️","💖 Happiest months","Average rating")+rankList(mo,"×","😊 Moods of our meets")}
+
+/* ---------- editor ---------- */
+function newMeet(){cur={no:nextNo(),date:today(),remarks:"",rating:0,mood:"",photos:[],acts:[{type:"travel",from:"",to:"",mode:"Rickshaw",s:"",e:""}]};editing=false;view="edit";msg="";render();window.scrollTo(0,0)}
+function edit(n){cur=clone(meets.find(function(x){return x.no==n}));editing=true;view="edit";msg="";render();window.scrollTo(0,0)}
+function editor(){
+ var h="<div class='bar'><button class='ghost' onclick='cancel()'>← Back</button><button style='flex:1' onclick='saveMeet()'>💾 Save meet</button></div>"+(msg?"<div class='card' style='color:#d33'>"+msg+"</div>":"")+
+ "<div class='card'><div class='g2'><div><label>Meet no.</label><input type='number' value='"+esc(cur.no)+"' oninput='cur.no=+this.value'></div><div><label>Date</label><input type='date' value='"+cur.date+"' oninput='cur.date=this.value'></div></div>"+
+ "<label>Remarks / special occasion (anniversary, gift, first movie…)</label><textarea rows='2' oninput='cur.remarks=this.value'>"+esc(cur.remarks)+"</textarea><label>How was this meet? (rating &amp; mood)</label><div id='mr'>"+moodHtml()+"</div><label>Photos</label><div id='ph'>"+photoHtml()+"</div></div>";
+ var s=span(cur);h+="<div class='mut' style='margin:0 0 8px 4px'>Overall: <b>"+(s[0]?t12(s[0]):"--")+" – "+(s[1]?t12(s[1]):"--")+"</b> · spent <b>"+cost(cur)+" tk</b> (auto)</div>";
+ cur.acts.forEach(function(a,i){var tr=a.type=="travel";
+  h+="<div class='card act "+(tr?"travel":"")+"'><div class='row'><div class='seg' style='flex:1'><button class='"+(tr?"":"on")+"' onclick=\"setT("+i+",'place')\">📍 Place</button><button class='"+(tr?"on":"")+"' onclick=\"setT("+i+",'travel')\">🚕 Travel</button></div><button class='danger' onclick='del("+i+")'>✕</button></div>";
+  if(tr){var ml=MODES.indexOf(a.mode)<0&&a.mode?MODES.concat([a.mode]):MODES;
+   h+="<div class='g2'><div><label>From</label><input value='"+esc(a.from)+"' oninput=\"upd("+i+",'from',this.value)\"></div><div><label>To</label><input value='"+esc(a.to)+"' oninput=\"upd("+i+",'to',this.value)\"></div></div><label>Mode</label><select onchange=\"upd("+i+",'mode',this.value)\">"+ml.map(function(m){return"<option"+(m==a.mode?" selected":"")+">"+esc(m)+"</option>"}).join("")+"</select>"}
+  else h+="<label>Place</label><input list='pls' value='"+esc(a.name)+"' oninput=\"upd("+i+",'name',this.value)\" placeholder='A hotel at Neela Market'><label>What we did (Lunch, Photoshoot…)</label><input value='"+esc(a.note)+"' oninput=\"upd("+i+",'note',this.value)\"><div class='g2'><div><label>Ate / took</label><input value='"+esc(a.food)+"' oninput=\"upd("+i+",'food',this.value)\"></div><div><label>Cost (tk)</label><input type='number' inputmode='numeric' value='"+esc(a.cost)+"' oninput=\"upd("+i+",'cost',this.value)\"></div></div>";
+  h+="<div class='g2'><div><label>Start</label><input type='time' value='"+(a.s||"")+"' onchange=\"upd("+i+",'s',this.value,1)\"></div><div><label>End</label><input type='time' value='"+(a.e||"")+"' onchange=\"upd("+i+",'e',this.value,1)\"></div></div><div class='mut'>"+(dur(a.s,a.e)?"⏱ "+dur(a.s,a.e):"")+"</div></div>"});
+ h+="<datalist id='pls'>"+placeStats().map(function(p){return"<option value='"+esc(p.name)+"'>"}).join("")+"</datalist><div class='g2'><button class='ghost' onclick=\"addA('place')\">＋ Place</button><button class='ghost' onclick=\"addA('travel')\">＋ Travel</button></div>";
+ if(editing)h+="<div style='text-align:center;margin-top:20px'><button class='danger' onclick='delMeet()'>Delete this meet</button></div>";
+ return h}
+function upd(i,k,v,r){cur.acts[i][k]=v;if(r){if(k=="e"&&cur.acts[i+1]&&!cur.acts[i+1].s)cur.acts[i+1].s=v;render()}}
+function setT(i,t){cur.acts[i].type=t;if(t=="travel"&&!cur.acts[i].mode)cur.acts[i].mode="Rickshaw";render()}
+function addA(t){var p=cur.acts[cur.acts.length-1],a={type:t,s:p?p.e:"",e:""};if(t=="travel"){a.mode="Rickshaw";a.from=p?(p.type=="travel"?p.to:p.name)||"":""}cur.acts.push(a);render();window.scrollTo(0,document.body.scrollHeight)}
+function del(i){cur.acts.splice(i,1);render()}
+function cancel(){msg="";confirmDel=false;view="list";render()}
+function saveMeet(){if(!cur.date||!cur.no){msg="Please set meet number and date.";render();return}
+ var orig=editing?openId:null;
+ if(cur.no!=orig&&meets.some(function(m){return m.no==cur.no})){msg="Meet no. "+cur.no+" already exists.";render();return}
+ meets=meets.filter(function(m){return m.no!=orig});meets.push(cur);if(orig!=null&&orig!=cur.no)pull(orig);
+ save();push(cur);openId=cur.no;msg="";view="list";render()}
+function delMeet(){if(!confirmDel){confirmDel=true;msg="Tap “Delete this meet” again to confirm.";render();return}
+ meets=meets.filter(function(m){return m.no!=openId});save();pull(openId);confirmDel=false;msg="";openId=null;view="list";render()}
+
+/* ---------- data tab ---------- */
+function dataTab(){return"<h1>💾 Your data</h1>"+installCard()+cloudCard()+
+ "<h2>🛟 Extra copy to Google Drive (optional)</h2><div class='card'><div class='mut'>Tap a button, then choose <b>Drive</b> (or Save to files) in the menu that opens.</div><div style='display:grid;gap:8px;margin-top:8px'><button onclick='dl(0)'>Full backup (with photos)</button><button class='ghost' onclick='dl(2)'>Small backup (no photos)</button><button class='ghost' onclick='dl(1)'>All meets as text</button></div><div class='mut' id='dlm' style='margin-top:6px'></div></div>"+
+ "<h2>📥 Import old notepad entries</h2><div class='card'><div class='mut'>Paste your old entries (one meet per line, in your old format). Nothing is saved until you confirm.</div><textarea class='box' id='imp' style='margin-top:8px;min-height:180px' placeholder='(114)…....17/09/2026 - (02:15 pm - 07:25 pm) - Kuril to Neela Market (by Rickshaw) (02:15 pm - 02:55 pm), …'></textarea><button style='margin-top:8px;width:100%' onclick='prev()'>Preview</button><div id='impo'></div></div>"+
+ "<h2>♻️ Restore from backup</h2><div class='card'><div class='mut'>Adds the meets from the backup to what you already have.</div><input type='file' accept='.json,application/json' onchange='restoreFile(this)' style='margin-top:8px'><textarea class='box' id='rs' style='margin-top:8px' placeholder='…or paste backup text here'></textarea><button class='ghost' style='margin-top:8px' onclick='restore()'>Restore</button><div class='mut' id='rsm'></div></div>"}
+function blobToUrl(b){return new Promise(function(r){var f=new FileReader();f.onload=function(){r(f.result)};f.readAsDataURL(b)})}
+async function mkBackup(ph){var o={app:"meet-diary",v:2,date:new Date().toISOString(),meets:meets,photos:{}};if(ph){var a=await idbAll();for(var k in a)o.photos[k]=await blobToUrl(a[k])}return JSON.stringify(o)}
+async function dl(kind){var st=document.getElementById("dlm"),body,name,type="application/json";st.textContent="Preparing…";
+ try{if(kind==1){body=meets.slice().sort(function(a,b){return a.no-b.no}).map(fmtText).join("\n\n");name="meet-diary.txt";type="text/plain"}else{body=await mkBackup(kind==0);name="meet-diary-backup-"+today()+(kind==0?"":"-small")+".json"}
+  var f=new File([body],name,{type:type});
+  if(navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f],title:name});mark(kind);return}catch(e){if(e&&e.name=="AbortError"){st.textContent="";return}}}
+  var u=URL.createObjectURL(f),a=document.createElement("a");a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(u)},4000);mark(kind)}catch(e){st.textContent="Couldn’t create the file."}}
+function mark(kind){if(kind!=1){try{localStorage.setItem("lastBackup",today())}catch(e){}}document.getElementById("dlm").textContent="Done ✓ File created. Make sure you saved it to Drive.";hdr()}
+async function doRestore(txt){var m=document.getElementById("rsm");try{var d=JSON.parse(txt),arr=Array.isArray(d)?d:d.meets;if(!Array.isArray(arr))throw 0;arr.forEach(function(m){m.upd=m.upd||Date.now();meets=meets.filter(function(x){return x.no!=m.no});meets.push(m)});save();queueSync();
+ if(d.photos)for(var k in d.photos){var b=await(await fetch(d.photos[k])).blob();await idbPut(k,b);PH[k]=URL.createObjectURL(b)}
+ m.textContent="Restored "+arr.length+" meets ✓"}catch(e){m.textContent="That doesn’t look like a valid backup."}}
+function restoreFile(i){var f=i.files[0];if(!f)return;var r=new FileReader();r.onload=function(){doRestore(r.result)};r.readAsText(f)}
+function restore(){doRestore(document.getElementById("rs").value)}
+/* ---------- old-notes parser ---------- */
+function t24(s){var m=/(\d{1,2})\s*[:.]\s*(\d{2})\s*([ap])/i.exec(s||"");if(!m)return"";var h=+m[1]%12;if(m[3].toLowerCase()=="p")h+=12;return(h<10?"0":"")+h+":"+m[2]}
+function splitTop(s){var o=[],d=0,c="";for(var i=0;i<s.length;i++){var ch=s[i];if(ch=="(")d++;if(ch==")")d=Math.max(0,d-1);if(ch==","&&!d){o.push(c);c=""}else c+=ch}if(c.trim())o.push(c);return o}
+function modeOf(s){s=s.trim();var l=s.toLowerCase();if(/rickshaw|rikshaw/.test(l)&&!/auto/.test(l))return"Rickshaw";if(/walk/.test(l))return"Walking";if(/auto|cng|tempo/.test(l))return"Autorickshaw (CNG)";if(/^bus|bus$/.test(l))return"Bus";if(/car|uber|pathao car/.test(l))return"Car";if(/bike|motor/.test(l))return"Bike";if(/train/.test(l))return"Train";if(/boat|launch/.test(l))return"Boat";return s.charAt(0).toUpperCase()+s.slice(1)}
+var TR=/\(\s*(\d{1,2}\s*[:.]\s*\d{2}\s*[ap]\.?\s*m\.?)\s*(?:-|–|—|to)\s*(\d{1,2}\s*[:.]\s*\d{2}\s*[ap]\.?\s*m\.?)\s*\)\s*$/i;
+function pAct(x){x=x.trim();var a={s:"",e:""},tm=TR.exec(x);if(tm){a.s=t24(tm[1]);a.e=t24(tm[2]);x=x.replace(TR,"").trim()}
+ var gs=[],base=x.replace(/\(([^()]*)\)/g,function(_,g){gs.push(g);return""}).replace(/\s+/g," ").trim(),by=null;
+ gs.forEach(function(g){var m=/^\s*by\s+(.*)$/i.exec(g);if(m)by=m[1]});
+ if(by!==null){a.type="travel";a.mode=modeOf(by);var m=/^(.*?)\s+to\s+(.*)$/i.exec(base);a.from=m?m[1]:base;a.to=m?m[2]:"";return a}
+ a.type="place";a.name=base;a.note="";a.food="";a.cost="";
+ gs.forEach(function(g){if(/\d\s*(tk|taka)|\bate\b|\btook\b/i.test(g)){var c=/(\d+)\s*(?:tk|taka)/i.exec(g);if(c)a.cost=+c[1];a.food=g.replace(/\s*[-–]?\s*\d+\s*(tk|taka)\b\.?/i,"").replace(/^\s*ate\s+/i,"").replace(/[\s,-]+$/,"")}else a.note+=(a.note?", ":"")+g.trim()});
+ return a}
+function pEntry(t){t=t.replace(/\s+/g," ").trim();var rm="",r=/\[\s*Remarks?\s*:([^\]]*)\]\s*$/i.exec(t);if(r){rm=r[1].trim();t=t.replace(r[0],"").trim()}
+ var h=/^\(\s*(\d+)\s*\)\s*[….\s]*?(\d{1,2})\/(\d{1,2})\/(\d{2,4})\s*[-–—]\s*\(([^)]*)\)\s*[-–—]?\s*(.*)$/.exec(t);if(!h)return null;
+ var y=h[4].length==2?"20"+h[4]:h[4];
+ return{no:+h[1],date:y+"-"+("0"+h[3]).slice(-2)+"-"+("0"+h[2]).slice(-2),remarks:rm,acts:splitActs(h[6]).map(pAct)}}
+function splitActs(b){var re=/\(\s*\d{1,2}\s*[:.]\s*\d{2}\s*[ap]\.?\s*m\.?\s*(?:-|–|—|to)\s*\d{1,2}\s*[:.]\s*\d{2}\s*[ap]\.?\s*m\.?\s*\)\s*(?:,|$)/gi,o=[],last=0,m;
+ while((m=re.exec(b))){o.push(b.slice(last,m.index+m[0].length).replace(/,\s*$/,""));last=m.index+m[0].length;if(m[0].length==0)re.lastIndex++}
+ var rest=b.slice(last).replace(/^[\s,]+/,"");if(rest.trim())o.push(rest);
+ return o.length?o:splitTop(b)}
+function prev(){var txt=document.getElementById("imp").value,parts=txt.replace(/\r/g,"").split(/(?=^\s*\(\s*\d+\s*\)\s*[….]{2,})/m).filter(function(x){return x.trim()}),ok=[],bad=[],warn=0;
+ parts.forEach(function(p){var m=pEntry(p);if(m){if(m.acts.some(function(a){return!a.s||!a.e}))warn++;ok.push(m)}else bad.push(p.trim().slice(0,50))});
+ parsed=ok;var stops=ok.reduce(function(a,m){return a+m.acts.length},0),ex=meets.filter(function(m){return ok.some(function(o){return o.no==m.no})}).length;
+ document.getElementById("impo").innerHTML="<div class='card' style='margin-top:10px'><b>Found "+ok.length+" meets · "+stops+" stops</b>"+(ex?"<div class='mut'>"+ex+" already exist and will be replaced.</div>":"")+(warn?"<div class='mut'>"+warn+" meets have stops with missing times (fixable later).</div>":"")+(bad.length?"<div style='color:#d33;font-size:13px;margin-top:6px'>Couldn’t read "+bad.length+": "+bad.map(esc).join(" | ")+"</div>":"")+
+ (ok.length?"<div class='mut' style='margin-top:6px'>Sample (#"+ok[0].no+"): <pre style='white-space:pre-wrap;font-size:12px'>"+esc(fmtText(ok[0]))+"</pre></div><button style='width:100%' onclick='doImp()'>Import "+ok.length+" meets</button>":"")+"</div>"}
+function doImp(){parsed.forEach(function(m){meets=meets.filter(function(x){return x.no!=m.no});meets.push(m)});parsed.forEach(function(m){m.upd=Date.now()});save();queueSync();var n=parsed.length;parsed=null;document.getElementById("impo").innerHTML="<div class='card' style='margin-top:10px'>✅ Imported "+n+" meets. Check the Meets tab.</div>"}
+
+load();render();initCloud();initAssets();if("serviceWorker" in navigator)window.addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){})});
+</script>
+</body>
+</html>
