@@ -70,7 +70,7 @@ function clone(o){return JSON.parse(JSON.stringify(o))}
 function t12(v){if(!v)return"";var p=v.split(":").map(Number),h=p[0],m=p[1],a=h>=12?"pm":"am";h=h%12||12;return(h<10?"0":"")+h+":"+(m<10?"0":"")+m+" "+a}
 function dmy(d){if(!d)return"";var p=d.split("-");return p[2]+"/"+p[1]+"/"+p[0]}
 function mins(a,b){if(!a||!b)return null;var x=a.split(":"),y=b.split(":");var d=(+y[0]*60+ +y[1])-(+x[0]*60+ +x[1]);return d<0?d+1440:d}
-function fm(m){if(m==null)return"";return(m>=60?Math.floor(m/60)+"h ":"")+(m%60||m<60?m%60+"m":"")}
+function fm(m){if(m==null)return"";return((m>=60?Math.floor(m/60)+"h ":"")+(m%60||m<60?m%60+"m":"")).trim()}
 function dur(a,b){return fm(mins(a,b))}
 function span(m){var s="",e="";m.acts.forEach(function(a){if(a.s&&!s)s=a.s;if(a.e)e=a.e});return[s,e]}
 function cost(m){return m.acts.reduce(function(t,a){return t+(+a.cost||0)},0)}
@@ -82,12 +82,12 @@ function mon(k){var p=k.split("-");return new Date(+p[0],+p[1]-1,1).toLocaleDate
 function title(a){if(a.type=="travel")return(a.from||"?")+" → "+(a.to||"?")+(a.mode?" ("+a.mode+")":"");return(a.name||"Somewhere")+(a.note?" — "+a.note:"")}
 function fmtText(m){var s=span(m),L=[];
  L.push("💞 Meet #"+m.no+" · "+wd(m.date));
- L.push("⏰ "+t12(s[0])+" – "+t12(s[1])+" ("+fm(mdur(m))+")"+(cost(m)?" · 💸 "+cost(m)+" tk":""));
+ L.push("⏰ "+t12(s[0])+" – "+t12(s[1])+" ("+fm(mdur(m))+")"+(cost(m)?" · 💸 "+cost(m)+" tk (🚕 "+costT(m)+" + 📍 "+costP(m)+")":""));
  if(m.remarks)L.push("⭐ "+m.remarks);if(m.rating||m.mood)L.push("😊 "+rateStr(m));if(m.photos&&m.photos.length)L.push("📷 "+m.photos.length+" photo(s)");
  L.push("────────────────");
  m.acts.forEach(function(a){L.push((a.type=="travel"?"🚕 ":"📍 ")+t12(a.s)+" – "+t12(a.e)+(dur(a.s,a.e)?" · "+dur(a.s,a.e):""));
   L.push("    "+title(a));
-  if(a.type!="travel"&&(a.food||a.cost))L.push("    🍽 "+(a.food||"")+(a.cost?(a.food?" · ":"")+a.cost+" tk":""))});
+  if(a.type=="travel"&&a.cost)L.push("    💸 fare "+a.cost+" tk");if(a.type!="travel"&&(a.food||a.cost))L.push("    🍽 "+(a.food||"")+(a.cost?(a.food?" · ":"")+a.cost+" tk":""))});
  return L.join("\n")}
 
 /* ---------- GitHub online storage ---------- */
@@ -164,7 +164,7 @@ function list(){
  s.forEach(function(m){var sp=span(m),o=openId==m.no;
   h+="<div class='card meet' onclick='tog("+m.no+")'><div class='row'><span><span class='no'>#"+m.no+"</span> &nbsp;<b>"+dmy(m.date)+"</b></span><span class='mut'>"+t12(sp[0])+" – "+t12(sp[1])+"</span></div>"+
   "<div class='mut'>"+fm(mdur(m))+(cost(m)?" · "+cost(m)+" tk":"")+" · "+m.acts.length+" stops"+(m.photos&&m.photos.length?" · 📷 "+m.photos.length:"")+"</div>"+((m.rating||m.mood)?"<div style='margin-top:4px'>"+rateStr(m)+"</div>":"")+(m.remarks?"<div class='tag'>⭐ "+esc(m.remarks)+"</div>":"");
-  if(o){h+=gal(m)+"<ul class='tl'>"+m.acts.map(function(a){return"<li class='"+(a.type=="travel"?"t":"")+"'>"+(a.type=="travel"?"🚕 ":"📍 ")+esc(title(a))+((a.food||a.cost)?"<div class='tm'>🍽 "+esc(a.food||"")+(a.cost?" · "+a.cost+" tk":"")+"</div>":"")+"<div class='tm'>"+t12(a.s)+" – "+t12(a.e)+" · "+dur(a.s,a.e)+"</div></li>"}).join("")+"</ul>"+
+  if(o){h+=gal(m)+daySum(m)+"<ul class='tl'>"+m.acts.map(function(a){return"<li class='"+(a.type=="travel"?"t":"")+"'>"+(a.type=="travel"?"🚕 ":"📍 ")+esc(title(a))+costLine(a)+"<div class='tm'>"+t12(a.s)+" – "+t12(a.e)+" · "+dur(a.s,a.e)+"</div></li>"}).join("")+"</ul>"+
   "<div class='row' style='margin-top:10px;justify-content:flex-start' onclick='event.stopPropagation()'><button class='small' onclick='edit("+m.no+")'>Edit</button><button class='small ghost' onclick='showTxt("+m.no+")'>Copy as text</button></div><div id='txt"+m.no+"' onclick='event.stopPropagation()'></div>"}
   h+="</div>"});
  return h}
@@ -179,9 +179,9 @@ function placeStats(){var P={};meets.forEach(function(m){m.acts.forEach(function
  return Object.keys(P).map(function(k){return P[k]}).sort(function(a,b){return b.n-a.n||b.min-a.min||(a.name<b.name?-1:1)})}
 function insights(){
  if(!meets.length)return"<div class='card mut'>Add some meets to see insights.</div>";
- var h=busy(),M={};meets.forEach(function(m){var k=m.date.slice(0,7),x=M[k]||(M[k]={n:0,tk:0,min:0});x.n++;x.tk+=cost(m);x.min+=mdur(m)});
+ var h=busy()+costs(),M={};meets.forEach(function(m){var k=m.date.slice(0,7),x=M[k]||(M[k]={n:0,tk:0,min:0,tt:0,pt:0});x.n++;x.tk+=cost(m);x.tt+=costT(m);x.pt+=costP(m);x.min+=mdur(m)});
  var ks=Object.keys(M).sort().reverse(),mx=Math.max.apply(null,ks.map(function(k){return M[k].tk}))||1;
- h+="<h2>💸 Monthly spending</h2><div class='card'>"+ks.map(function(k){var x=M[k];return"<div style='padding:6px 0'><div class='row'><b>"+mon(k)+"</b><span class='v' style='color:var(--acc);font-weight:700'>"+x.tk+" tk</span></div><div class='mut'>"+x.n+" meets · "+fm(x.min)+" · avg "+Math.round(x.tk/x.n)+" tk/meet</div><div class='bg'><i style='width:"+Math.round(x.tk/mx*100)+"%'></i></div></div>"}).join("")+"</div>";
+ h+="<h2>💸 Monthly spending</h2><div class='card'>"+ks.map(function(k){var x=M[k];return"<div style='padding:6px 0'><div class='row'><b>"+mon(k)+"</b><span class='v' style='color:var(--acc);font-weight:700'>"+x.tk+" tk</span></div><div class='mut'>"+x.n+" meets · "+fm(x.min)+" · avg "+Math.round(x.tk/x.n)+" tk/meet</div><div class='mut'>🚕 travel "+x.tt+" tk · 📍 places "+x.pt+" tk</div><div class='bg'><i style='width:"+Math.round(x.tk/mx*100)+"%'></i></div></div>"}).join("")+"</div>";
  var P=placeStats(),pw=pq.toLowerCase(),pm=P[0]?P[0].n:1;
  h+="<h2>📍 Places we visit most</h2><div class='mut' style='margin-bottom:6px'>"+P.length+" different places · 🥇 top 5 · top 10 · others</div><input placeholder='Filter places…' value='"+esc(pq)+"' oninput='pq=this.value;document.getElementById(\"pl\").innerHTML=plist()'><div class='card' style='margin-top:8px' id='pl'>"+plist()+"</div>";
  var modes={};meets.forEach(function(m){m.acts.forEach(function(a){if(a.type=="travel"){var k=a.mode||"Other",x=modes[k]||(modes[k]={n:0,min:0});x.n++;x.min+=mins(a.s,a.e)||0}})});
@@ -233,6 +233,23 @@ function busy(){if(!meets.length)return"";var M={},C={},W={},R={},MO={};
  var mo=Object.keys(MO).map(function(k){return{label:k,n:MO[k]}}).sort(srt);
  return rankList(ml,"×","🔥 Busiest months (ranked)","Every month, most meets first")+rankList(cl,"×","🗓 Which calendar month we meet most","All years combined")+rankList(wl,"×","📆 Favourite days of the week")+rankList(rl," ❤️","💖 Happiest months","Average rating")+rankList(mo,"×","😊 Moods of our meets")}
 
+/* ---------- costs ---------- */
+function costT(m){return m.acts.reduce(function(t,a){return t+(a.type=="travel"?+a.cost||0:0)},0)}
+function costP(m){return m.acts.reduce(function(t,a){return t+(a.type!="travel"?+a.cost||0:0)},0)}
+function costLine(a){if(a.type=="travel")return a.cost?"<div class='tm'>💸 fare "+a.cost+" tk</div>":"";return(a.food||a.cost)?"<div class='tm'>🍽 "+esc(a.food||"")+(a.cost?(a.food?" · ":"")+a.cost+" tk":"")+"</div>":""}
+function daySum(m){var t=cost(m);if(!t)return"";return"<div style='background:var(--acc2);border-radius:10px;padding:8px 10px;margin-top:8px' onclick='event.stopPropagation()'><div class='row'><b>💰 Total for the day</b><b style='color:var(--acc)'>"+t+" tk</b></div><div class='mut'>🚕 Travel "+costT(m)+" tk · 📍 Places "+costP(m)+" tk</div></div>"}
+function costs(){var tt=0,pt=0,MD={},RT={};
+ meets.forEach(function(m){m.acts.forEach(function(a){var c=+a.cost||0;if(a.type=="travel"){tt+=c;var k=a.mode||"Other",x=MD[k]||(MD[k]={tk:0,n:0,paid:0});x.n++;x.tk+=c;if(c)x.paid++;var rk=(a.from||"?")+" → "+(a.to||"?"),y=RT[rk]||(RT[rk]={tk:0,n:0});y.tk+=c;y.n++}else pt+=c})});
+ var tot=tt+pt,n=meets.length||1,pc=function(x){return tot?Math.round(x/tot*100):0};
+ var h="<h2>💰 Total spending</h2><div class='card'><div class='row'><span>All spending</span><b style='color:var(--acc)'>"+tot+" tk</b></div><div class='row'><span>🚕 Travel</span><b>"+tt+" tk · "+pc(tt)+"%</b></div><div class='row'><span>📍 Places (food etc.)</span><b>"+pt+" tk · "+pc(pt)+"%</b></div><div class='bg'><i style='width:"+pc(tt)+"%;background:var(--tr)'></i></div><div class='mut' style='margin-top:6px'>Average per meet: "+Math.round(tot/n)+" tk (🚕 "+Math.round(tt/n)+" + 📍 "+Math.round(pt/n)+")</div></div>";
+ var ml=Object.keys(MD).map(function(k){var x=MD[k];return{label:k,n:x.tk,sub:x.n+" trips"+(x.paid?" · avg fare "+Math.round(x.tk/x.paid)+" tk":" · no fares added")}}).sort(function(a,b){return b.n-a.n||(a.label<b.label?-1:1)});
+ h+=rankList(ml," tk","🚕 Travel costs by transport (ranked)","Total fare spent on each type of transport");
+ var rl=Object.keys(RT).filter(function(k){return RT[k].tk>0}).map(function(k){return{label:k,n:RT[k].tk,sub:RT[k].n+" trips"}}).sort(function(a,b){return b.n-a.n}).slice(0,10);
+ h+=rankList(rl," tk","🛣 Most expensive routes (top 10)");
+ var pl=placeStats().filter(function(p){return p.tk>0}).map(function(p){return{label:p.name,n:p.tk,sub:p.n+" visits · avg "+Math.round(p.tk/p.n)+" tk per visit"}}).sort(function(a,b){return b.n-a.n});
+ h+=rankList(pl," tk","📍 Place costs (ranked)","Money spent at each place, highest first");
+ return h}
+
 /* ---------- editor ---------- */
 function newMeet(){cur={no:nextNo(),date:today(),remarks:"",rating:0,mood:"",photos:[],acts:[{type:"travel",from:"",to:"",mode:"Rickshaw",s:"",e:""}]};editing=false;view="edit";msg="";render();window.scrollTo(0,0)}
 function edit(n){cur=clone(meets.find(function(x){return x.no==n}));editing=true;view="edit";msg="";render();window.scrollTo(0,0)}
@@ -240,11 +257,11 @@ function editor(){
  var h="<div class='bar'><button class='ghost' onclick='cancel()'>← Back</button><button style='flex:1' onclick='saveMeet()'>💾 Save meet</button></div>"+(msg?"<div class='card' style='color:#d33'>"+msg+"</div>":"")+
  "<div class='card'><div class='g2'><div><label>Meet no.</label><input type='number' value='"+esc(cur.no)+"' oninput='cur.no=+this.value'></div><div><label>Date</label><input type='date' value='"+cur.date+"' oninput='cur.date=this.value'></div></div>"+
  "<label>Remarks / special occasion (anniversary, gift, first movie…)</label><textarea rows='2' oninput='cur.remarks=this.value'>"+esc(cur.remarks)+"</textarea><label>How was this meet? (rating &amp; mood)</label><div id='mr'>"+moodHtml()+"</div><label>Photos</label><div id='ph'>"+photoHtml()+"</div></div>";
- var s=span(cur);h+="<div class='mut' style='margin:0 0 8px 4px'>Overall: <b>"+(s[0]?t12(s[0]):"--")+" – "+(s[1]?t12(s[1]):"--")+"</b> · spent <b>"+cost(cur)+" tk</b> (auto)</div>";
+ var s=span(cur);h+="<div class='mut' style='margin:0 0 8px 4px'>Overall: <b>"+(s[0]?t12(s[0]):"--")+" – "+(s[1]?t12(s[1]):"--")+"</b> · spent <b>"+cost(cur)+" tk</b> (🚕 "+costT(cur)+" + 📍 "+costP(cur)+")</div>";
  cur.acts.forEach(function(a,i){var tr=a.type=="travel";
   h+="<div class='card act "+(tr?"travel":"")+"'><div class='row'><div class='seg' style='flex:1'><button class='"+(tr?"":"on")+"' onclick=\"setT("+i+",'place')\">📍 Place</button><button class='"+(tr?"on":"")+"' onclick=\"setT("+i+",'travel')\">🚕 Travel</button></div><button class='danger' onclick='del("+i+")'>✕</button></div>";
   if(tr){var ml=MODES.indexOf(a.mode)<0&&a.mode?MODES.concat([a.mode]):MODES;
-   h+="<div class='g2'><div><label>From</label><input value='"+esc(a.from)+"' oninput=\"upd("+i+",'from',this.value)\"></div><div><label>To</label><input value='"+esc(a.to)+"' oninput=\"upd("+i+",'to',this.value)\"></div></div><label>Mode</label><select onchange=\"upd("+i+",'mode',this.value)\">"+ml.map(function(m){return"<option"+(m==a.mode?" selected":"")+">"+esc(m)+"</option>"}).join("")+"</select>"}
+   h+="<div class='g2'><div><label>From</label><input value='"+esc(a.from)+"' oninput=\"upd("+i+",'from',this.value)\"></div><div><label>To</label><input value='"+esc(a.to)+"' oninput=\"upd("+i+",'to',this.value)\"></div></div><label>Mode</label><select onchange=\"upd("+i+",'mode',this.value)\">"+ml.map(function(m){return"<option"+(m==a.mode?" selected":"")+">"+esc(m)+"</option>"}).join("")+"</select><label>Fare / cost (tk)</label><input type='number' inputmode='numeric' value='"+esc(a.cost)+"' oninput=\"upd("+i+",'cost',this.value)\">"}
   else h+="<label>Place</label><input list='pls' value='"+esc(a.name)+"' oninput=\"upd("+i+",'name',this.value)\" placeholder='A hotel at Neela Market'><label>What we did (Lunch, Photoshoot…)</label><input value='"+esc(a.note)+"' oninput=\"upd("+i+",'note',this.value)\"><div class='g2'><div><label>Ate / took</label><input value='"+esc(a.food)+"' oninput=\"upd("+i+",'food',this.value)\"></div><div><label>Cost (tk)</label><input type='number' inputmode='numeric' value='"+esc(a.cost)+"' oninput=\"upd("+i+",'cost',this.value)\"></div></div>";
   h+="<div class='g2'><div><label>Start</label><input type='time' value='"+(a.s||"")+"' onchange=\"upd("+i+",'s',this.value,1)\"></div><div><label>End</label><input type='time' value='"+(a.e||"")+"' onchange=\"upd("+i+",'e',this.value,1)\"></div></div><div class='mut'>"+(dur(a.s,a.e)?"⏱ "+dur(a.s,a.e):"")+"</div></div>"});
  h+="<datalist id='pls'>"+placeStats().map(function(p){return"<option value='"+esc(p.name)+"'>"}).join("")+"</datalist><div class='g2'><button class='ghost' onclick=\"addA('place')\">＋ Place</button><button class='ghost' onclick=\"addA('travel')\">＋ Travel</button></div>";
@@ -289,7 +306,7 @@ var TR=/\(\s*(\d{1,2}\s*[:.]\s*\d{2}\s*[ap]\.?\s*m\.?)\s*(?:-|–|—|to)\s*(\d{
 function pAct(x){x=x.trim();var a={s:"",e:""},tm=TR.exec(x);if(tm){a.s=t24(tm[1]);a.e=t24(tm[2]);x=x.replace(TR,"").trim()}
  var gs=[],base=x.replace(/\(([^()]*)\)/g,function(_,g){gs.push(g);return""}).replace(/\s+/g," ").trim(),by=null;
  gs.forEach(function(g){var m=/^\s*by\s+(.*)$/i.exec(g);if(m)by=m[1]});
- if(by!==null){a.type="travel";a.mode=modeOf(by);var m=/^(.*?)\s+to\s+(.*)$/i.exec(base);a.from=m?m[1]:base;a.to=m?m[2]:"";return a}
+ if(by!==null){a.type="travel";var tc=/(\d+)\s*(?:tk|taka)/i.exec(by);if(tc){a.cost=+tc[1];by=by.replace(/[\s,-]*\d+\s*(?:tk|taka)\b\.?/i,"")}else gs.forEach(function(g){var c=/^\s*(\d+)\s*(?:tk|taka)\s*$/i.exec(g);if(c)a.cost=+c[1]});a.mode=modeOf(by);var m=/^(.*?)\s+to\s+(.*)$/i.exec(base);a.from=m?m[1]:base;a.to=m?m[2]:"";return a}
  a.type="place";a.name=base;a.note="";a.food="";a.cost="";
  gs.forEach(function(g){if(/\d\s*(tk|taka)|\bate\b|\btook\b/i.test(g)){var c=/(\d+)\s*(?:tk|taka)/i.exec(g);if(c)a.cost=+c[1];a.food=g.replace(/\s*[-–]?\s*\d+\s*(tk|taka)\b\.?/i,"").replace(/^\s*ate\s+/i,"").replace(/[\s,-]+$/,"")}else a.note+=(a.note?", ":"")+g.trim()});
  return a}
